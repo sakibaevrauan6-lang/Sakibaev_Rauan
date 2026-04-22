@@ -1,0 +1,103 @@
+abstract class Account {
+    protected String accountNumber;
+    protected double balance;
+
+    public Account(String accountNumber, double balance) {
+        this.accountNumber = accountNumber;
+        this.balance = balance;
+    }
+
+    // Ақша салу
+    public void deposit(double amount) {
+        if (amount > 0) {
+            balance += amount;
+            System.out.println(accountNumber + ": " + amount + " салынды");
+        }
+    }
+
+    // Ақша алу (әр класс өзінше жүзеге асырады)
+    public abstract void withdraw(double amount);
+
+    public double getBalance() {
+        return balance;
+    }
+
+    public void showInfo() {
+        System.out.println("Шот: " + accountNumber + " | Баланс: " + balance);
+    }
+}
+
+// -------------------------
+
+class SavingsAccount extends Account {
+    private double interestRate;
+
+    public SavingsAccount(String accountNumber, double balance, double interestRate) {
+        super(accountNumber, balance);
+        this.interestRate = interestRate;
+    }
+
+    // Пайыз қосу
+    public void addInterest() {
+        double interest = balance * interestRate / 100;
+        balance += interest;
+        System.out.println(accountNumber + ": Пайыз қосылды -> " + interest);
+    }
+
+    @Override
+    public void withdraw(double amount) {
+        if (amount <= balance) {
+            balance -= amount;
+            System.out.println(accountNumber + ": " + amount + " алынды");
+        } else {
+            System.out.println(accountNumber + ": Қате! Ақша жеткіліксіз");
+        }
+    }
+}
+
+// -------------------------
+
+class CreditAccount extends Account {
+    private double creditLimit;
+
+    public CreditAccount(String accountNumber, double balance, double creditLimit) {
+        super(accountNumber, balance);
+        this.creditLimit = creditLimit;
+    }
+
+    @Override
+    public void withdraw(double amount) {
+        if (balance - amount >= -creditLimit) {
+            balance -= amount;
+            System.out.println(accountNumber + ": " + amount + " алынды (несие қолданылды)");
+        } else {
+            System.out.println(accountNumber + ": Қате! Лимиттен асып кетті");
+        }
+    }
+}
+
+// -------------------------
+
+public class BankSystem {
+    public static void main(String[] args) {
+
+        Account acc1 = new SavingsAccount("SA123", 1000, 5);
+        Account acc2 = new CreditAccount("CA456", 500, 1000);
+
+        Account[] accounts = {acc1, acc2};
+
+        for (Account acc : accounts) {
+            acc.showInfo();
+            acc.deposit(200);
+            acc.withdraw(300);
+            acc.showInfo();
+            System.out.println("------------");
+        }
+
+        // SavingsAccount арнайы функциясы
+        if (acc1 instanceof SavingsAccount) {
+            ((SavingsAccount) acc1).addInterest();
+            acc1.showInfo();
+        }
+    }
+}
